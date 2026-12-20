@@ -37,7 +37,7 @@ Internally each setting is just a weight per word, so all three share one code p
 
 "Guesses still needed" is learned from the solver's own games. Every position it reaches gives one data point: (how uncertain the position was, measured as entropy, and how many guesses it actually took from there). A curve is fitted to those points and then refitted a few times as the solver improves. The curve is fitted on half the answers and checked on the other half, so it isn't memorising them.
 
-This beats the usual "maximise information" approach. Near the end of a game, information-maximising won't simply guess a word that's 95% likely, because a different guess would teach it more. Expected guesses gets that right.
+This beats the usual "maximise information" approach whenever some words are much likelier than others, as they are in the soft setting. Near the end of a game, information-maximising won't simply guess a word that's 95% likely, because a different guess would teach it more. Expected guesses gets that right.
 
 **End-game search.** Once 50 or fewer words remain, the solver stops trusting the average estimate. It plays out the rest of the game exactly: for each of its best few guesses, it tries every possible colour result and recurses to the end. A loss (more than 6 guesses) counts as 10 extra guesses, so it takes the safe route whenever there's a real chance of losing. This is what deals with traps like fight / might / night / tight / wight, where it guesses something like TAMIN to test several first letters at once.
 
@@ -49,7 +49,7 @@ Average number of guesses over all 2,315 original answers:
 |---|---|---|
 | uniform | 3.97 | 3.97 |
 | answers | 3.46 | 3.43 |
-| soft | 3.74 | 3.44–3.47 |
+| soft | 3.74 | 3.44–3.47 (run-to-run variation) |
 
 For reference, the best possible average on the original answer list is about 3.42, found by exhaustive search.
 
@@ -62,7 +62,7 @@ Soft setting, with and without the end-game search:
 
 Some things the experiments showed:
 
-- **Treating every word as equally likely costs about half a guess per game.** Uniform scores about 3.97 against about 3.44 for soft.
+- **Treating every word as equally likely costs about half a guess per game.** Uniform scores about 3.97 against about 3.47 for soft.
 - **Learning "guesses still needed" helps most when the settings make some words much likelier than others.** Soft improved by 0.3 guesses. Uniform didn't change, because when every word is equally likely, "most information" and "fewest expected guesses" mostly agree.
 - **A tie-breaking bug is worth knowing about.** At first, exact ties went to the word earlier in the list, and the original answers come first. That quietly gave the uniform setting a hint worth about 0.12 guesses. Ties are now broken at random.
 - **Run-to-run noise is about ±0.02**, so smaller differences in these tables (including the "best opener" debates) don't mean much.
@@ -81,9 +81,15 @@ Some things the experiments showed:
 | `test_feedback.py`, `test_matrix.py` | Tests, including the repeated-letter cases |
 | `curves/` | Learned curves, so `play.py` works straight away |
 | `words/` | Word lists |
+| `requirements.txt` | Python dependencies |
+| `LICENSE` | MIT licence |
 
 ## Credits
 
 - Word lists are from cfreshman's public GitHub gists, taken from the original Wordle source: [answers](https://gist.github.com/cfreshman/a03ef2cba789d8cf00c08f767e0fad7b) (2,315) and [other allowed guesses](https://gist.github.com/cfreshman/cdcdf777450c5b5301e439061d29694c) (10,657). NYT has changed the lists a little since, so they don't exactly match today's game.
-- Built with [Claude Code](https://claude.com/claude-code), using Claude Opus 5.5 as a pair programmer.
+- Code written with [Claude Code](https://claude.com/claude-code) (Claude Opus 5.5). I directed the design and experiments.
 - Not affiliated with The New York Times. Wordle is a trademark of The New York Times Company.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The word lists are third-party data and are included only for convenience.

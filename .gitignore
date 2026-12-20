@@ -11,3 +11,12 @@ venv/
 *.log
 learn_*.txt
 compare_*.txt
+
+# System and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Claude Code local settings
+.claude/settings.local.json
