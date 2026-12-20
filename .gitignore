@@ -1,0 +1,13 @@
+# Rebuilt automatically on first run (~170 MB pattern table)
+cache/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Run logs
+*.log
+learn_*.txt
+compare_*.txt
