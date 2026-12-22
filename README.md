@@ -115,7 +115,7 @@ For the sheet, all 2,315 original answers were tried as the opener. Each was giv
 | SLANT | 3.715 | 3.630 | 3.533 | 3.464 |
 | RAISE | 3.788 | 3.698 | 3.571 | 3.498 |
 
-CRANE is the quickest at levels 1 and 2, where most people will stay. A search of all pairs of common words also found nothing better than CRANE and SPILT for level 1. SLATE is ahead at levels 3 and 4, but by 0.005 of a guess or less, and it's safer at level 2 (it loses 1 game in 6,800). `python sheet_stages.py slate` builds that version.
+CRANE is the quickest at levels 1 and 2, where most people will stay. A search of all pairs of common words also found nothing better than CRANE and SPILT for level 1. David Rusin [found the same pair](https://web.ma.utexas.edu/users/rusin/wordle/) first, by April 2023, for a player who then guesses any word that fits. SLATE is ahead at levels 3 and 4, but by 0.005 of a guess or less, and it's safer at level 2 (it loses 1 game in 6,800). `python sheet_stages.py slate` builds that version.
 
 The words come from shortlists drawn up with the solver's estimate, so a slightly better word could have been missed.
 
@@ -147,6 +147,7 @@ Run `python sheet_stages.py` and then `python sheet_page/build.py`. It takes abo
 ## Credits
 
 - Word lists are from cfreshman's public GitHub gists, taken from the original Wordle source: [answers](https://gist.github.com/cfreshman/a03ef2cba789d8cf00c08f767e0fad7b) (2,315) and [other allowed guesses](https://gist.github.com/cfreshman/cdcdf777450c5b5301e439061d29694c) (10,657). NYT has changed the lists a little since, so they don't exactly match today's game.
+- David Rusin's [Wordle strategies for people](https://web.ma.utexas.edu/users/rusin/wordle/) (University of Texas at Austin) got to CRANE + SPILT before this project did, and includes about 30 extra rules for never losing with it. This project reached the pair separately and found that page afterwards.
 - Code written with [Claude Code](https://claude.com/claude-code) (Claude Opus 5.5). I directed the design and experiments.
 - Not affiliated with The New York Times. Wordle is a trademark of The New York Times Company.
 
