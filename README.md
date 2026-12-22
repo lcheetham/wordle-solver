@@ -2,6 +2,8 @@
 
 A Wordle solver that plays along with the real game. It suggests a guess, you type back the colours you got, and it suggests the next one. On the original answer list it averages about 3.47 guesses and has never needed more than 6.
 
+**[Open the cheat sheet](https://lcheetham.github.io/wordle-solver/)**: the solver's advice boiled down to rules a person can learn, in four levels. It runs in your browser, with nothing to install.
+
 ## How to play
 
 You need Python 3.10+ and numpy.
@@ -67,6 +69,23 @@ Some things the experiments showed:
 - **A tie-breaking bug is worth knowing about.** At first, exact ties went to the word earlier in the list, and the original answers come first. That quietly gave the uniform setting a hint worth about 0.12 guesses. Ties are now broken at random.
 - **Run-to-run noise is about ±0.02**, so smaller differences in these tables (including the "best opener" debates) don't mean much.
 
+## The cheat sheet
+
+[Wordle by levels](https://lcheetham.github.io/wordle-solver/) turns the solver into rules you can memorise, organised like a Rubik's cube method. You always open with RAISE.
+
+| Level | What you learn | New rules | Average | Games lost |
+|---|---|---|---|---|
+| 1: Beginner's | Always CLOTH second, and how to spot a trap | 0 | 3.79 | 1 in 450 |
+| 2: 2-look | Second words that depend on only some of the tiles | 10 | 3.72 | 1 in 310 |
+| 3: Exact | The best second word for every colour result | 124 | 3.59 | 1 in 500 |
+| 4: Third word | A third word wherever 3 or more common words still fit | 161 | 3.50 | 1 in 7,700 |
+
+These are for a simulated person finishing the game, not the solver: they know every common word that fits, pick one at random, and always spot the trap. Each of the 2,315 original answers is played 100 times. The table uses normal words only. The page can also switch to any accepted word, which is slightly faster but loses more often at level 4 (3.47, 1 in 2,100).
+
+More second words make you faster but barely change how often you lose. Knowing the third word is what nearly gets rid of losing.
+
+To rebuild the page, run `python sheet.py --quick`, `python sheet_stages.py` and `python sheet_page/build.py`, in that order.
+
 ## Files
 
 | File | What it does |
@@ -78,6 +97,11 @@ Some things the experiments showed:
 | `learn.py` | Learns the "guesses still needed" curve (`python learn.py --prior soft`, about 10 minutes) |
 | `simulate.py` | Plays every answer under each setting |
 | `compare_lookahead.py` | With vs without the end-game search |
+| `docs/index.html` | The cheat sheet page |
+| `sheet.py`, `sheet_stages.py` | Find and measure the cheat sheet's rules |
+| `sheet_careful.py` | The simulated person who finishes the games |
+| `sheet_levels.py`, `sheet_curve.py`, `sheet_groups.py` | Experiments on how to split the rules into levels, reused by `sheet_stages.py` |
+| `sheet_page/` | Page template and build script |
 | `test_feedback.py`, `test_matrix.py` | Tests, including the repeated-letter cases |
 | `curves/` | Learned curves, so `play.py` works straight away |
 | `words/` | Word lists |

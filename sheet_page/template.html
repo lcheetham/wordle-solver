@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wordle by levels</title>
+<meta name="description" content="A Wordle cheat sheet you can learn in levels, like a Rubik's cube method. Tap the colours you got and it shows the word to play next.">
+<meta name="claude:search" content="A Wordle cheat sheet learned in four levels, like a Rubik's cube method: beginner's with two fixed words and the trap rule, 2-look with ten grouped rules, a second word for every colour result, then a memorised third word. Tap the colours you got and it shows the word to play at your level. Includes measured averages and loss rates and a normal or odd words switch. Blue and white with green, yellow and grey tiles.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1024);--ink:light-dark(#10142a,#eef1ff);--soft:light-dark(#5a607a,#a9b0d0);--line:light-dark(#d5d9e8,#2b335a);--blue:light-dark(#1238c9,#14309c);--hot:light-dark(#c93a00,#ff8a4c);--g:#23803a;--y:#f2c21b;--b:#5b6072}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;margin:0 0 10px}
+h2{font-size:clamp(24px,3.6vw,34px);line-height:1.1;font-weight:800;margin:0 0 10px}
+p{max-width:66ch;margin:0 0 14px}
+.top{background:var(--blue);color:#fff}
+.tiles{display:flex;gap:8px;margin:22px 0 10px}
+.tiles button,.tile{border:0;border-radius:8px;font:800 34px/1 Rubik,sans-serif;color:#fff;display:grid;place-items:center}
+.tiles button{flex:1;max-width:92px;aspect-ratio:1;cursor:pointer;font-size:clamp(30px,8vw,48px);box-shadow:inset 0 0 0 2px #fff6}
+.B{background:var(--b)}.Y{background:var(--y);color:#1b1600!important}.G{background:var(--g)}
+.hint{font-size:15px;margin:0 0 20px}
+fieldset{border:0;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0;margin-bottom:8px;font-weight:500}
+fieldset label{position:relative;display:block}fieldset input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;font-size:16px}
+fieldset span{display:block;padding:10px 16px;min-height:44px;border-radius:8px;box-shadow:inset 0 0 0 2px #fff8;font-weight:500}
+input:checked+span{background:#fff;color:#1238c9}
+input:focus-visible+span,button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.play{font-size:18px;margin:0}.play b{display:block;overflow-wrap:anywhere;font-size:clamp(46px,11vw,88px);line-height:1.05;font-weight:800;letter-spacing:.02em}
+.lv{padding:28px 0 34px;border-top:3px solid var(--ink)}
+.lv h3{font-size:24px;line-height:1.2;margin:0 0 6px}.lv h4{font-size:18px;margin:26px 0 6px}
+.num{display:flex;flex-wrap:wrap;gap:14px 32px;margin:16px 0 0}.num div{font-size:14px;color:var(--soft)}.num b{display:block;font-size:28px;line-height:1.1;color:var(--ink)}
+.trap{display:flex;flex-wrap:wrap;gap:6px 10px;margin:0 0 12px;font-weight:700;font-size:18px}.trap i{font-style:normal;color:var(--hot)}
+.all{columns:4 190px;column-gap:28px;list-style:none;margin:22px 0 0;padding:0}
+.all li{display:flex;align-items:center;gap:10px;padding:4px 0;break-inside:avoid;font-weight:500}
+.all span{display:flex;gap:2px}.tile{width:19px;height:19px;border-radius:3px;font-size:13px;font-weight:700}
+.more{font-size:15px;margin:10px 0 0;min-height:1.55em}
+.tile.N{background:none;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line);font-weight:500}.tile.P{background:linear-gradient(135deg,var(--y) 50%,var(--g) 50%);color:#111}
+.tile{font-style:normal}.fam{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 28px}
+.fam li,.w3 li{font-weight:500}.fam div{display:flex;align-items:center;gap:10px;padding:4px 0}.fam div>span,.fam .tile{flex:none}.fam div>span{display:flex;gap:2px}.fam .sub{margin-left:20px}.fam .sub::before{content:"unless";font-size:14px;color:var(--soft);font-weight:400}
+.key{display:flex;flex-wrap:wrap;gap:8px 24px;margin:14px 0 0;font-size:15px}.key span{display:flex;align-items:center;gap:8px}
+.all.w3{columns:3 300px}.all small{white-space:nowrap;color:var(--soft);font-size:14px;font-weight:400}
+.find{margin:24px 0 0}.find p{margin:0 0 8px}.find .rows{display:flex;flex-wrap:wrap;gap:10px 28px}.find .rows div{display:flex;gap:6px}
+.find .tile{width:44px;height:44px;border-radius:6px;font-size:22px;cursor:pointer;padding:0}.find .tile.N{box-shadow:inset 0 0 0 2px var(--line)}
+.find .got{display:flex;align-items:center;gap:16px;margin:10px 0 0;min-height:44px}.find .clear{font:500 16px Rubik,sans-serif;color:light-dark(#1238c9,#9db2ff);background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline}
+summary{cursor:pointer;font-weight:500;padding:12px 0;min-height:44px;color:light-dark(#1238c9,#9db2ff)}details .all{margin-top:6px}
+.two{margin:22px 0 0;padding-top:18px;border-top:2px solid #fff5}.two .tiles{margin:12px 0 18px}.two .tiles button{max-width:72px;font-size:clamp(24px,7vw,36px)}[hidden]{display:none!important}
+.note{color:var(--soft);font-size:15px}.note a{color:light-dark(#1238c9,#9db2ff)}
+</style></head><body>
+<header class="band top"><div class="in">
+<h1>Wordle by levels</h1>
+<p>Open with RAISE every time. Tap each tile to match the colours you got, and this gives your next word.</p>
+<div class="tiles" id="tiles"></div>
+<p class="hint">Each tap goes grey, yellow, green.</p>
+<fieldset id="levels"><legend>Your level</legend></fieldset>
+<fieldset id="words"><legend>Words to learn</legend><label><input type="radio" name="ws" id="ws-normal" value="normal"><span>Normal words</span></label><label><input type="radio" name="ws" id="ws-odd" value="odd"><span>Odd words allowed</span></label></fieldset>
+<p class="play" aria-live="polite"><span id="why"></span><b id="word"></b></p>
+<p class="more" id="more"></p>
+<div class="two" id="two"><p class="hint">Now the colours you got for <span id="w2"></span>:</p><div class="tiles" id="next"></div><p class="play" aria-live="polite"><span id="why3"></span><b id="word3"></b></p></div>
+</div></header>
+<main class="band"><div class="in">
+<h2>Each level changes how you play</h2>
+<p>It works like learning the cube. You start with one method for everything, then react to a bit of what you see, then to all of it. A more exact rule always beats a rougher one, so moving up only adds exceptions.</p>
+<p>Allowing odd words saves about one guess every <span id="oddevery"></span> games at level 3. The switch changes a lot of the rules, so pick one before you start learning.</p>
+<section class="lv"><h3>Level 1: Beginner's method</h3><p>Play RAISE, then CLOTH whatever happens. After that, play any common word that fits all the colours. The only thing to learn is the trap.</p><div class="num"></div>
+<h4>The trap</h4><p>If three or more words fit and they share at least three letters in the same places, don't guess one of them. Play a common word that uses as many of the missing letters as you can. RAISE then CLOTH can leave you with:</p>
+<div class="trap" id="trap"></div>
+<p>That's five words and four guesses, so trying them one at a time can lose. BLIMP tests B, M and P in one go. If none of them show up it's HATCH or WATCH, and you have three guesses left. On your sixth guess, ignore this and go for it.</p></section>
+<section class="lv"><h3>Level 2: 2-look</h3><p>Ten rules, each looking at only some of the tiles. That gives you a rule in <span id="cover"></span>% of games, and you play CLOTH in the rest. It's faster than level 1 but loses slightly more often, because a rougher word leaves you in a trap more often.</p><div class="num"></div>
+<div class="key"><span><i class="tile N">A</i>any colour</span><span><i class="tile P">A</i>yellow or green</span></div>
+<ul class="fam" id="fam"></ul></section>
+<section class="lv"><h3>Level 3: the exact second word</h3><p>Now you look at every tile. There are <span id="better"></span> results where a better word exists than the one level 2 gives you. The other <span id="same"></span> already have their best word, and they're at the end of the list. The most useful come first, and the first <span class="show"></span> alone take your average to <span id="first"></span>.</p><div class="num"></div><div class="find" data-f="2"></div><ol class="all"></ol><details><summary></summary><ol class="all"></ol></details></section>
+<section class="lv"><h3>Level 4: the third word</h3><p>This is the level that nearly gets rid of losing. Each rule covers a position that still leaves three or more common words after two guesses. If yours isn't here, any common word that fits is about as good.</p><div class="num"></div><div class="find" data-f="3"></div><ol class="all w3"></ol><details><summary></summary><ol class="all w3"></ol></details></section>
+<p class="note">These numbers come from simulating each of the 2,315 original answers 100 times. The simulated player knows every common word that fits, picks one at random, and always spots the trap. Real people miss words, so expect to do a little worse.</p>
+<p class="note"><a href="https://github.com/lcheetham/wordle-solver">Code and method on GitHub</a>. Not affiliated with The New York Times. Wordle is a trademark of The New York Times Company.</p>
+</div></main>
+<script>
+{const D=/*DATA*/;
+const $=i=>document.getElementById(i),O='RAISE',seen=new Set(D.seen),names=["Beginner's",'2-look','Exact','Third word'];
+const col={B:'grey',Y:'yellow',G:'green','-':'any colour','+':'yellow or green'},fits={'-':'BYG','+':'YG',B:'B',Y:'Y',G:'G'};
+const ok=n=>n>=1&&n<=4?n:1;
+let c=[0,2,0,0,0],d=[0,0,0,0,0],lv=1,ws='normal',W,single,third,last='';
+try{lv=ok(+localStorage.getItem('stage'));ws=localStorage.getItem('words')==='odd'?'odd':'normal'}catch{}
+const str=a=>a.map(x=>'BYG'[x]).join('');
+const row=(w,p)=>`<span role="img" aria-label="${[...p].map((x,j)=>w[j]+' '+col[x]).join(', ')}">${[...p].map((x,j)=>`<i class="tile ${x==='-'?'N':x==='+'?'P':x}">${w[j]}</i>`).join('')}</span>`;
+const btns=(id,w,a)=>$(id).innerHTML=a.map((x,i)=>`<button id="${id}${i}" class="${'BYG'[x]}" aria-label="${w[i]}, ${col['BYG'[x]]}">${w[i]}</button>`).join('');
+const group=p=>W.groups.filter(g=>[...g[0]].every((m,i)=>fits[m].includes(p[i]))).sort((a,b)=>a[2]-b[2])[0];
+const second=(p,l)=>{const s=l>2&&single[p];if(s)return[s,'Exact rule, so play'];const g=l>1&&group(p);return g?[g[1],'Level 2 rule, so play']:['CLOTH',l>1?'No rule for this one, so play':'Always play']};
+const draw=()=>{btns('tiles',O,c);
+ const p=str(c),won=p==='GGGGG';let[w,why]=second(p,lv),more='';
+ if(won){w='Done!';why='Solved in one'}
+ else if(!seen.has(p))more='No common word gives these colours.';
+ else for(let l=lv+1;l<4;l++){const b=second(p,l)[0];if(b!==w){more=`Level ${l} plays ${b} here.`;break}}
+ $('why').textContent=why;$('word').textContent=w;$('more').textContent=more;
+ $('two').hidden=lv<4||won;if(lv<4||won)return;
+ if(w!==last){d=[0,0,0,0,0];last=w}
+ btns('next',w,d);$('w2').textContent=w;
+ const q=str(d),t=third[p+q],n=W.left[p+q];let a='Third word',b=t;
+ if(q==='GGGGG'){a='Solved in two';b='Done!'}
+ else if(!t){a=!n?'No common word gives these colours':n===1?'Only one common word fits':n===2?'Two common words fit':`${n} common words fit`;b=!n?'Check the tiles':n===1?'Find it':n===2?'Play either':'Play any'}
+ $('why3').textContent=a;$('word3').textContent=b};
+$('levels').insertAdjacentHTML('beforeend',names.map((n,i)=>`<label><input type="radio" name="lv" id="lv${i+1}" value="${i+1}" ${i+1===lv?'checked':''}><span>${i+1}: ${n}</span></label>`).join(''));
+$('levels').addEventListener('change',e=>{lv=+e.target.value;try{localStorage.setItem('stage',lv)}catch{}draw()});
+const tap=(id,a)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.id.at(-1);a()[i]=(a()[i]+1)%3;draw();$(id+i).focus()});
+tap('tiles',()=>c);tap('next',()=>d);
+// Filters: '-' is any colour. Level 3 has one row of tiles, level 4 a second row for the second word.
+const want={2:['-----'],3:['-----','-----']};let lists;
+const item=([p,q,w,note,g])=>`<li>${row(O,p)}${q&&row(g,q)}${w}${note?` <small>${note}</small>`:''}</li>`;
+const filter=i=>{const e=document.querySelectorAll('.lv')[i],f=want[i],on=f.some(x=>x!=='-----'),hit=(m,p)=>[...m].every((x,k)=>x==='-'||x===p[k]);
+ const first=lists[i].filter(x=>hit(f[0],x[0])),got=f[1]?first.filter(x=>hit(f[1],x[1])):first;
+ const second=new Set(first.map(x=>x[4])),names=[O,second.size===1&&first[0][4]||'     '];
+ e.querySelector('.find').innerHTML=`<p>Find a case: tap the tiles you know, and leave the rest blank for any colour.</p><div class="rows">${f.map((m,r)=>`<div>${[...m].map((x,k)=>`<button class="tile ${x==='-'?'N':x}" data-r="${r}" data-k="${k}" aria-label="${r?'Second word tile '+(k+1):O[k]}, ${col[x]}">${names[r][k]}</button>`).join('')}</div>`).join('')}</div><div class="got"><span aria-live="polite">${got.length?`${on?'Showing':'All'} ${got.length}${on?' of '+lists[i].length:''}`:i===3?'No rule here, so play any common word that fits.':'No common word gives these colours.'}</span>${on?'<button class="clear">Clear</button>':''}</div>`;
+ const[a,b]=e.querySelectorAll('.all'),n=on?got.length:D.show;a.innerHTML=got.slice(0,n).map(item).join('');b.innerHTML=got.slice(n).map(item).join('');
+ e.querySelector('details').hidden=on;e.querySelector('summary').textContent=`Show the other ${got.length-n}`};
+document.querySelectorAll('.find').forEach(e=>e.addEventListener('click',v=>{const b=v.target.closest('button'),i=+e.dataset.f;if(!b)return;
+ if(b.className==='clear'){want[i]=want[i].map(()=>'-----');filter(i);e.querySelector('.tile').focus();return}
+ const{r,k}=b.dataset,a=[...want[i][r]];a[k]='-BYG'[('-BYG'.indexOf(a[k])+1)%4];want[i][r]=a.join('');filter(i);e.querySelector(`[data-r="${r}"][data-k="${k}"]`).focus()}));
+const load=()=>{W=D.sets[ws];$('ws-'+ws).checked=true;
+ single=Object.fromEntries(W.singles);third=Object.fromEntries(W.thirds.map(([p,,q,w])=>[p+q,w]));
+ $('cover').textContent=W.cover;$('first').textContent=W.first;
+ const kids=(k,sub)=>W.groups.map((g,i)=>g[3]===k?`${sub?'':'<li>'}<div class="${sub?'sub':''}">${row(O,g[0])}${g[1]}</div>${kids(i,1)}${sub?'':'</li>'}`:'').join('');
+ $('fam').innerHTML=kids(null,0);
+ const own=D.seen.filter(p=>!single[p]).map(p=>{const g=group(p);return[p,'',g?g[1]:'CLOTH',g?'level 2':'default']});
+ $('better').textContent=W.singles.length;$('same').textContent=own.length;
+ lists=[,,[...W.singles.map(([p,w])=>[p,'',w]),...own],W.thirds.map(([p,g,q,w])=>[p,q,w,,g])];
+ const learn=['0','10',W.singles.length,W.thirds.length];
+ document.querySelectorAll('.lv').forEach((e,i)=>{const[m,l]=W.stats[i];
+  e.querySelector('.num').innerHTML=`<div><b>${m}</b>average guesses</div><div><b>1 in ${l}</b>games lost</div><div><b>${learn[i]}</b>new rules</div>`;
+  if(lists[i])filter(i)});
+ draw()};
+$('words').addEventListener('change',e=>{ws=e.target.value;try{localStorage.setItem('words',ws)}catch{}load()});
+$('oddevery').textContent=D.every;document.querySelector('.show').textContent=D.show;
+$('trap').innerHTML=['BATCH','HATCH','MATCH','PATCH','WATCH'].map(w=>`<span><i>${w[0]}</i>${w.slice(1)}</span>`).join('');
+const h=window.claude?.hot;h?.snapshot?.(()=>({c,d,lv,ws,last,v:4}));
+const start=s=>{if(s?.v===4){({c,d,last}=s);lv=ok(s.lv);ws=s.ws;$('lv'+lv).checked=true}load()};
+h?.ready?h.ready(start):start(h?.data)}
+</script></body></html>

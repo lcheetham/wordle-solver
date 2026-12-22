@@ -12,6 +12,9 @@ venv/
 learn_*.txt
 compare_*.txt
 
+# Secrets, in case any ever turn up
+.env
+
 # System and editor files
 .DS_Store
 Thumbs.db
