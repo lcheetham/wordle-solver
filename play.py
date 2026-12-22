@@ -41,7 +41,7 @@ class Session:
         f = load_curve(prior)
         # End-game search needs the learned estimate for its shortlist.
         self.solver = LookaheadSolver(prior, M=M, f=f) if f else Solver(prior, M=M)
-        self.history = []
+        self.history, self.finished = [], None
 
     def candidates(self):
         return self.solver.candidates(tuple(self.history))
@@ -55,6 +55,15 @@ class Session:
     def undo(self):
         if self.history:
             self.history.pop()
+        elif self.finished:                 # that win was a typo: go back into the game
+            self.history, self.finished = self.finished, None
+
+    def possible(self, word):
+        """Could `word` be the answer, given every colour typed so far?"""
+        return all(self.solver.M[g, INDEX[word]] == p for g, p in self.history)
+
+    def win(self):
+        self.history, self.finished = [], self.history   # the solver keeps its memory, so the next game starts instantly
 
     def likely(self, n=10):
         cand = self.candidates()
@@ -63,10 +72,10 @@ class Session:
         return [(WORDS[cand[i]], w[i] / w.sum()) for i in order]
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--prior", choices=PRIORS, default="soft")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     print("loading...", flush=True)
     s = Session(args.prior)
@@ -99,9 +108,12 @@ def main():
             s.undo()
             continue
         if parts[0] == "new":
-            s.history = []
+            s.history, s.finished = [], None
             continue
         if parts[0] == "words":
+            if not s.history:
+                print("  Nothing ruled out yet, so every common word is about equally likely.")
+                continue
             for w, p in s.likely():
                 print(f"  {w}  {100 * p:.1f}%")
             continue
@@ -118,11 +130,18 @@ def main():
             print("Colours should be 5 letters of g / y / b, e.g. bygbb.")
             continue
         if code == ALL_GREEN:
-            print(f"Solved in {len(s.history) + 1}. New game (type 'quit' to stop).")
-            s.history = []   # the solver keeps its memory, so the next game starts instantly
+            if not s.possible(word):
+                print(f"{word.upper()} can't be the answer with the colours you typed before. Check them, or type 'undo'.")
+                continue
+            print(f"Solved in {len(s.history) + 1}. New game (type 'undo' if that was a typo, 'quit' to stop).")
+            s.win()
             continue
+        s.finished = None
         s.enter(word, code)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print()

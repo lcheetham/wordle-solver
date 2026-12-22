@@ -1,4 +1,6 @@
 """Pattern matrix: M[g, a] = encode(feedback(words[g], words[a])), as uint8."""
+import hashlib
+import os
 import time
 
 import numpy as np
@@ -6,6 +8,7 @@ import numpy as np
 from wordle import HERE, load_words
 
 CACHE = HERE / "cache" / "patterns.npy"
+KEY = HERE / "cache" / "patterns.key"      # which word list the table was built from
 POW = 3 ** np.arange(4, -1, -1)  # [81, 27, 9, 3, 1]: same order as encode()
 
 
@@ -47,14 +50,30 @@ def build_matrix(guesses, answers):
 
 def get_matrix():
     words, _ = load_words()
-    if CACHE.exists():
-        M = np.load(CACHE)
-        if M.shape == (len(words), len(words)):
-            return M
+    key = hashlib.sha256(" ".join(words).encode()).hexdigest()
+    if CACHE.exists() and KEY.exists() and KEY.read_text() == key:
+        try:
+            M = np.load(CACHE)
+            if M.shape == (len(words), len(words)) and M.dtype == np.uint8:
+                return M
+        except (ValueError, OSError, EOFError):
+            pass                                # damaged file: build it again
     t = time.time()
     print(f"building {len(words)}x{len(words)} pattern matrix...", flush=True)
     M = build_matrix(words, words)
+    # Save under a temporary name and rename at the end, so stopping halfway
+    # can't leave a half-written table behind.
     CACHE.parent.mkdir(exist_ok=True)
-    np.save(CACHE, M)
+    tmp = CACHE.with_name(f"patterns.{os.getpid()}.tmp")
+    try:
+        with open(tmp, "wb") as f:
+            np.save(f, M)
+        KEY.unlink(missing_ok=True)
+        os.replace(tmp, CACHE)
+        KEY.write_text(key)
+    except OSError as e:
+        print(f"(couldn't save the table, so it will be rebuilt next time: {e})", flush=True)
+    finally:
+        tmp.unlink(missing_ok=True)
     print(f"done in {time.time() - t:.1f}s, cached to {CACHE.name}", flush=True)
     return M

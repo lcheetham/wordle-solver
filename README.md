@@ -6,7 +6,7 @@ A Wordle solver that plays along with the real game. It suggests a guess, you ty
 
 ## How to play
 
-You need Python 3.10+ and numpy.
+You need [Python](https://www.python.org/downloads/) 3.10 or newer. Download the code with the green **Code** button at the top of this page (choose "Download ZIP" and unzip it), or with `git clone https://github.com/lcheetham/wordle-solver`. Then open a terminal in that folder and run:
 
 ```
 pip install -r requirements.txt
@@ -17,7 +17,7 @@ The first run takes about 15 seconds to build a lookup table (saved in `cache/`,
 
 Each turn it shows a guess. Play that word in Wordle, then type the colours you got: `g` for green, `y` for yellow, `b` for grey. For example, `bygbb`. If you played a different word, type the word first: `crane bygbb`.
 
-Other commands: `words` lists the most likely answers, `undo` takes back your last entry, `new` starts a new game, `quit` exits. A new game starts automatically after you solve one.
+Other commands: `words` lists the most likely answers, `undo` takes back your last entry (including a win you typed by mistake), `new` starts a new game, `quit` exits. A new game starts automatically after you solve one.
 
 If no word fits what you typed, it tells you. That's almost always a typo, so `undo` and re-enter it.
 
@@ -32,6 +32,8 @@ If no word fits what you typed, it tells you. That's almost always a typo, so `u
 - `uniform`: all 12,972 accepted words are equally likely.
 - `answers`: only the 2,315 words from the original answer list. It plays strongest, but it breaks if the real answer is a word NYT added later (VROOM, for example).
 - `soft` (default): original answers are likely, and every other word is unlikely but still possible. This is closest to the real game.
+
+To choose one, run for example `python play.py --prior uniform`. The `answers` setting needs its estimate learned first (`python learn.py --prior answers`, a few minutes). Without it, it falls back to a simpler scoring method.
 
 Internally each setting is just a weight per word, so all three share one code path.
 
@@ -71,20 +73,55 @@ Some things the experiments showed:
 
 ## The cheat sheet
 
-[Wordle by levels](https://lcheetham.github.io/wordle-solver/) turns the solver into rules you can memorise, organised like a Rubik's cube method. You always open with RAISE.
+[Wordle by levels](https://lcheetham.github.io/wordle-solver/) turns the solver into rules you can memorise, organised like a Rubik's cube method. You always open with CRANE.
 
 | Level | What you learn | New rules | Average | Games lost |
 |---|---|---|---|---|
-| 1: Beginner's | Always CLOTH second, and how to spot a trap | 0 | 3.79 | 1 in 450 |
-| 2: 2-look | Second words that depend on only some of the tiles | 10 | 3.72 | 1 in 310 |
-| 3: Exact | The best second word for every colour result | 124 | 3.59 | 1 in 500 |
-| 4: Third word | A third word wherever 3 or more common words still fit | 161 | 3.50 | 1 in 7,700 |
+| 1: Beginner's | Always SPILT second, and how to spot a trap | 0 | 3.71 | 1 in 870 |
+| 2: 2-look | Second words that depend on only some of the tiles | 10 | 3.63 | 1 in 1,100 |
+| 3: Exact | The best second word for every colour result | 121 | 3.53 | 1 in 3,400 |
+| 4: Third word | A third word wherever it helps and 3 or more common words still fit | 130 | 3.46 | 0 |
 
-These are for a simulated person finishing the game, not the solver: they know every common word that fits, pick one at random, and always spot the trap. Each of the 2,315 original answers is played 100 times. The table uses normal words only. The page can also switch to any accepted word, which is slightly faster but loses more often at level 4 (3.47, 1 in 2,100).
+This is for normal words only. The page can also switch to any accepted word, which is slightly faster (3.50 at level 3, 3.43 at level 4).
 
-More second words make you faster but barely change how often you lose. Knowing the third word is what nearly gets rid of losing.
+### Who are the words chosen for?
 
-To rebuild the page, run `python sheet.py --quick`, `python sheet_stages.py` and `python sheet_page/build.py`, in that order.
+**A word is judged by who has to finish the game.** In `play.py` the solver picks every guess to the end, so it plays whatever is best for the solver. With the cheat sheet you're on your own once the memorised words run out, so its words are chosen by how well a person does after them.
+
+These can be different words. Say you open with RAISE. If it gives a yellow R and a yellow E and the rest grey, DETER is a fine second word for the solver, which never loses from there. But it can leave 26 words that all end in ER, which is hard for a person to get out of.
+
+The "person" is simulated (`person.py`), with fixed habits and no lookahead:
+
+1. They play the words from their level of the sheet.
+2. If the words that still fit are nearly the same, they don't guess one of them. They play a common word containing as many as possible of the letters that differ. This happens when 3 or more words share at least 3 letters in the same places, or 6 or more share at least 2. They never do it on guess 6.
+3. Otherwise they play a random common word that fits.
+
+Each word is scored by average guesses, with a loss counting as 10 extra guesses, the same as in `play.py`. The scores are exact averages over every random choice, not samples. `test_person.py` checks them against a separate simulation.
+
+This is an assumption about how people play, not something measured from real games. The person is too good in one way: they know all 2,315 original answers and never misread a colour. They're too weak in another: a real player chooses more sensibly than at random. "0 games lost" at level 4 means that this person never loses on any of the 2,315 original answers. It isn't a promise about words NYT has added since.
+
+### Why CRANE?
+
+The solver's quick score, which looks one guess ahead, puts RAISE first out of all 12,972 words. Playing full games says otherwise: with the original answer list, the solver averages 3.47 after RAISE, 3.44 after CRANE and 3.43 after SLATE, CRATE, TRACE or SALET.
+
+For the sheet, all 2,315 original answers were tried as the opener. Each was given an estimated score two guesses deep, based on how the simulated person does from positions of each size. About a hundred were then scored exactly at level 3, and all four levels were built for the closest rivals (normal words, average guesses):
+
+| Opener | Level 1 | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|---|
+| CRANE | 3.708 | 3.628 | 3.527 | 3.458 |
+| SLATE | 3.773 | 3.660 | 3.522 | 3.457 |
+| CRATE | 3.762 | 3.659 | 3.523 | 3.460 |
+| TRACE | 3.768 | 3.659 | 3.526 | 3.462 |
+| SLANT | 3.715 | 3.630 | 3.533 | 3.464 |
+| RAISE | 3.788 | 3.698 | 3.571 | 3.498 |
+
+CRANE is the quickest at levels 1 and 2, where most people will stay. A search of all pairs of common words also found nothing better than CRANE and SPILT for level 1. SLATE is ahead at levels 3 and 4, but by 0.005 of a guess or less, and it's safer at level 2 (it loses 1 game in 6,800). `python sheet_stages.py slate` builds that version.
+
+The words come from shortlists drawn up with the solver's estimate, so a slightly better word could have been missed.
+
+### Rebuilding it
+
+Run `python sheet_stages.py` and then `python sheet_page/build.py`. It takes about a minute.
 
 ## Files
 
@@ -98,11 +135,10 @@ To rebuild the page, run `python sheet.py --quick`, `python sheet_stages.py` and
 | `simulate.py` | Plays every answer under each setting |
 | `compare_lookahead.py` | With vs without the end-game search |
 | `docs/index.html` | The cheat sheet page |
-| `sheet.py`, `sheet_stages.py` | Find and measure the cheat sheet's rules |
-| `sheet_careful.py` | The simulated person who finishes the games |
-| `sheet_levels.py`, `sheet_curve.py`, `sheet_groups.py` | Experiments on how to split the rules into levels, reused by `sheet_stages.py` |
+| `sheet_stages.py` | Chooses and scores the words for each level |
+| `person.py` | The simulated person who finishes the games |
 | `sheet_page/` | Page template and build script |
-| `test_feedback.py`, `test_matrix.py` | Tests, including the repeated-letter cases |
+| `test_*.py` | Tests: repeated letters, the pattern table, play mode, and the cheat sheet's scores |
 | `curves/` | Learned curves, so `play.py` works straight away |
 | `words/` | Word lists |
 | `requirements.txt` | Python dependencies |
