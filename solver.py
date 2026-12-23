@@ -169,16 +169,20 @@ class LookaheadSolver(Solver):
     outright) it tries every colour result and recurses to the end of the game.
     Cost = guesses used + `penalty` if the game ends after turn 6, so it takes
     a safe route over a risky one whenever there's a real chance of losing.
+    `opener` fixes the first word: the one-step score can't see far enough to pick the best one.
     """
 
-    def __init__(self, *args, threshold=50, beam=10, pool=200, penalty=10.0, **kwargs):
+    def __init__(self, *args, threshold=50, beam=10, pool=200, penalty=10.0, opener=None, **kwargs):
         super().__init__(*args, **kwargs)
         if self.f is None:
             raise ValueError("LookaheadSolver needs a learned f for its shortlist")
         self.threshold, self.beam, self.pool, self.penalty = threshold, beam, pool, penalty
+        self.opener = None if opener is None else WORDS.index(opener)
         self.search_memo = {}
 
     def choose(self, cand, wc, turn):
+        if turn == 1 and self.opener is not None:
+            return self.opener
         if len(cand) > self.threshold:
             return super().choose(cand, wc, turn)
         # Score all 12,972 guesses once at the start of the end-game, keep the best

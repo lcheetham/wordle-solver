@@ -43,6 +43,10 @@ def test_undo_after_new_game_starts_does_nothing_odd():
     assert out.rstrip().splitlines()[-1].startswith("Guess 1:")
 
 
+def test_opens_with_salet():
+    assert "Guess 1: SALET" in run()
+
+
 def test_words_before_any_guess():
     assert "0.0%" not in run("words")
 

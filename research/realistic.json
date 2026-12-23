@@ -1,0 +1,8 @@
+[
+  {"vocab": 0.5, "recall": 3.69, "spread": 1.0, "cue": 0.25, "slip": 0.21, "yellow": 0.25, "green": 0.0, "tactics": 10.0, "sense": 0.3, "patience": 3},
+  {"vocab": 0.5, "recall": 4.1, "spread": 1.0, "cue": 0.25, "slip": 0.46, "yellow": 0.25, "green": 0.25, "tactics": 10.0, "sense": 1, "patience": 10},
+  {"vocab": 0.0, "recall": 2.95, "spread": 2.0, "cue": 0.0, "slip": 0.56, "yellow": 0.5, "green": 0.0, "tactics": 3.0, "sense": 0.3, "patience": 3},
+  {"vocab": 0.0, "recall": 3.9, "spread": 2.0, "cue": 0.5, "slip": 0.55, "yellow": 0.25, "green": 0.1, "tactics": 3.0, "sense": 0.3, "patience": 3},
+  {"vocab": 0.5, "recall": 3.35, "spread": 2.0, "cue": 0.25, "slip": 0.47, "yellow": 0.5, "green": 0.25, "tactics": 3.0, "sense": 0.3, "patience": 3},
+  {"vocab": 0.0, "recall": 3.82, "spread": 2.0, "cue": 0.25, "slip": 0.41, "yellow": 0.25, "green": 0.1, "tactics": 3.0, "sense": 1, "patience": 10}
+]

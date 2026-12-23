@@ -1,4 +1,4 @@
-"""Soft setting: current one-step solver vs end-game search, same learned f."""
+"""Soft setting: one-step solver, then with end-game search, then also opening with SALET as play.py does. Same learned f."""
 import time
 
 from matrix import get_matrix
@@ -10,7 +10,8 @@ M = get_matrix()
 f = load_curve("soft")
 real, off_list = eval_sets()
 for name, s in [("one-step", Solver("soft", M=M, f=f)),
-                ("lookahead", LookaheadSolver("soft", M=M, f=f))]:
+                ("lookahead", LookaheadSolver("soft", M=M, f=f)),
+                ("lookahead, SALET first", LookaheadSolver("soft", M=M, f=f, opener="salet"))]:
     t = time.time()
     r_real = [s.play(a) for a in real]
     r_off = [s.play(a) for a in off_list]

@@ -2,7 +2,7 @@
 
 *By Lawrence Cheetham, made with Claude (Anthropic). I led with the questions and ideas. Claude wrote the code, ran the experiments and drafted this write-up.*
 
-**Short answer:** two words get you roughly half of everything memorising can give you. Getting the other half takes 261 more rules.
+**Short answer:** two words get you roughly half of what our full cheat sheet can give you. Getting the other half takes 261 more rules.
 
 The two words are CRANE and SPILT, played first and second in every game, whatever the colours say.
 
@@ -36,6 +36,8 @@ We used two kinds of player:
 | + all 261 rules | 3.46 | 100% | 3.77 | 100% |
 
 "Share of the benefit" means how far you've got from knowing nothing to knowing the whole sheet. The realistic player improves by 0.62 of a guess in total, and 0.34 of that comes from the first two words.
+
+The whole sheet isn't the most anyone could memorise, but it's close. Perfect play averages [3.42](https://pubsonline.informs.org/doi/10.1287/opre.2022.0434), and the sheet takes the strong player 94% of the way there. Measured against perfect play, the first two words get them 54% of the way, not 58%.
 
 The two players are far apart in skill, but their curves have nearly the same shape. If you want to learn a little, learn two words. If you want a bit more, the first 10 rules are the best value on the sheet. After that, each rule helps less and less.
 
@@ -95,13 +97,17 @@ The four versions gave the first two words 61%, 49%, 61% and 54% of the benefit.
 
 David Rusin [found CRANE and SPILT](https://web.ma.utexas.edu/users/rusin/wordle/) before we did, by April 2023, along with about 30 extra rules for never losing. Others have looked at simple strategies for people, including [Anderson and Meyer](https://arxiv.org/abs/2202.00557) and [Greenberg](https://arxiv.org/abs/2408.11730). We didn't find anyone who had measured what each extra memorised rule is worth, or tested it on players who make mistakes, but we could have missed it.
 
+## Check it yourself
+
+The code is in [research](../research/README.md), with steps for getting the same numbers.
+
 ## Data
 
-None of these files are included here.
+These files aren't included, but the steps above say where to get them.
 
 - **Daily scores, 2022:** [data for the 2023 Mathematical Contest in Modeling, Problem C](https://www.comap.org/membership/member-resources/item/predicting-wordle-results), from COMAP. We corrected the spelling of five answers and left out one day whose percentages added up to 126.
 - **Shared grids:** [Wordle Tweet Data](https://github.com/MariamElamrawy/Wordle-Tweet-Data) by Mariam Elamrawy. We kept only the puzzle numbers and colours.
 - **Openers and losses:** [Seven Things We Learned Analyzing 515 Million Wordles](https://www.nytimes.com/2023/12/17/upshot/wordle-bot-year-in-review.html), The New York Times, December 2023.
 - **Which words people know:** [word prevalence norms](https://osf.io/g4xrt/) by Brysbaert and colleagues, 2019 (CC BY-NC-SA 4.0).
 
-Averages in the curve count a lost game as 7 guesses. The opener comparisons count it as 7.5 and leave out games won on the first guess, as the Times did. The realistic player's shares could be off by about 2 percentage points from chance alone.
+Averages in the curve count a lost game as 7 guesses. The opener comparisons count it as 7.5 and leave out games won on the first guess, as the Times did. The realistic player is really six players with different habits, each playing a share of the games. Their shares of the benefit could be off by about 2 percentage points from chance alone.

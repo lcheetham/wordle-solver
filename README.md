@@ -1,6 +1,6 @@
 # Wordle solver
 
-A Wordle solver that plays along with the real game. It suggests a guess, you type back the colours you got, and it suggests the next one. On the original answer list it averages about 3.47 guesses and has never needed more than 6.
+A Wordle solver that plays along with the real game. It suggests a guess, you type back the colours you got, and it suggests the next one. On the original answer list it averages about 3.43 guesses and has never needed more than 6.
 
 **[Open the cheat sheet](https://lcheetham.github.io/wordle-solver/)**: the solver's advice boiled down to rules a person can learn, in four levels. It runs in your browser, with nothing to install.
 
@@ -43,6 +43,8 @@ Internally each setting is just a weight per word, so all three share one code p
 
 This beats the usual "maximise information" approach whenever some words are much likelier than others, as they are in the soft setting. Near the end of a game, information-maximising won't simply guess a word that's 95% likely, because a different guess would teach it more. Expected guesses gets that right.
 
+**First word.** It always opens with SALET. The expected-guesses score only looks one guess ahead and would pick RAISE, but SALET did best of the six openers tried in full games (see [Results](#results)). The other two settings still choose their own opener.
+
 **End-game search.** Once 50 or fewer words remain, the solver stops trusting the average estimate. It plays out the rest of the game exactly: for each of its best few guesses, it tries every possible colour result and recurses to the end. A loss (more than 6 guesses) counts as 10 extra guesses, so it takes the safe route whenever there's a real chance of losing. This is what deals with traps like fight / might / night / tight / wight, where it guesses something like TAMIN to test several first letters at once.
 
 ## Results
@@ -57,12 +59,15 @@ Average number of guesses over all 2,315 original answers:
 
 For reference, the best possible average on the original answer list is about 3.42, found by exhaustive search.
 
-Soft setting, with and without the end-game search:
+Soft setting, adding the end-game search and then the SALET opener:
 
 | | Average (real answers) | 6-guess games (real) | Losses on 200 off-list words |
 |---|---|---|---|
 | Expected guesses only | 3.469 | 7 | 8 |
 | + end-game search | 3.469 | 4 | 4 |
+| + always opening with SALET | 3.429 | 2 | 2 |
+
+Other openers, with the end-game search: SLATE and CRATE 3.433, TRACE 3.435, CRANE 3.445, RAISE 3.469. The top four are too close to separate. SALET is also the best opener under [perfect play](https://pubsonline.informs.org/doi/10.1287/opre.2022.0434).
 
 Some things the experiments showed:
 
@@ -84,11 +89,11 @@ Some things the experiments showed:
 
 This is for normal words only. The page can also switch to any accepted word, which is slightly faster (3.50 at level 3, 3.43 at level 4).
 
-**How much is each rule worth?** Two words get you roughly half the benefit, and the other 261 rules get you the rest. [The write-up](writeup/README.md) explains how we measured that, including with a simulated player who makes mistakes like real people do.
+**How much is each rule worth?** Two words get you roughly half of what the whole sheet can give you, and the other 261 rules get you the rest. [The write-up](writeup/README.md) explains how we measured that, including with a simulated player who makes mistakes like real people do.
 
 ### Who are the words chosen for?
 
-**A word is judged by who has to finish the game.** In `play.py` the solver picks every guess to the end, so it plays whatever is best for the solver. With the cheat sheet you're on your own once the memorised words run out, so its words are chosen by how well a person does after them.
+**A word is judged by who has to finish the game.** In `play.py` the solver picks every guess to the end, so it plays whatever is best for the solver. That's why the two open with different words: SALET for the solver, CRANE for the sheet. With the cheat sheet you're on your own once the memorised words run out, so its words are chosen by how well a person does after them.
 
 These can be different words. Say you open with RAISE. If it gives a yellow R and a yellow E and the rest grey, DETER is a fine second word for the solver, which never loses from there. But it can leave 26 words that all end in ER, which is hard for a person to get out of.
 
@@ -137,12 +142,13 @@ Run `python sheet_stages.py` and then `python sheet_page/build.py`. It takes abo
 | `solver.py` | Settings, scoring, the solver and the end-game search |
 | `learn.py` | Learns the "guesses still needed" curve (`python learn.py --prior soft`, about 10 minutes) |
 | `simulate.py` | Plays every answer under each setting |
-| `compare_lookahead.py` | With vs without the end-game search |
+| `compare_lookahead.py` | With and without the end-game search and the SALET opener |
 | `docs/index.html` | The cheat sheet page |
 | `sheet_stages.py` | Chooses and scores the words for each level |
-| `person.py` | The simulated person who finishes the games |
+| `person.py` | The simulated strong player who finishes the games on the cheat sheet |
 | `sheet_page/` | Page template and build script |
 | `writeup/` | How much memorising helps, with a chart |
+| `research/` | The code behind the write-up, and how to check it |
 | `test_*.py` | Tests: repeated letters, the pattern table, play mode, and the cheat sheet's scores |
 | `curves/` | Learned curves, so `play.py` works straight away |
 | `words/` | Word lists |

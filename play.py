@@ -9,6 +9,7 @@ from solver import PRIORS, WORDS, LookaheadSolver, Solver
 from wordle import ALL_GREEN, HERE, encode
 
 INDEX = {w: i for i, w in enumerate(WORDS)}
+OPENERS = {"soft": "salet"}               # best of six tried in full games; other settings choose their own
 HELP = """Type the colours you got, g = green, y = yellow, b = grey (e.g. bygbb).
 If you played a different word than suggested, type it first: crane bygbb
 Commands: words (list likely answers), undo, new (restart), quit"""
@@ -40,7 +41,7 @@ class Session:
     def __init__(self, prior="soft", M=None):
         f = load_curve(prior)
         # End-game search needs the learned estimate for its shortlist.
-        self.solver = LookaheadSolver(prior, M=M, f=f) if f else Solver(prior, M=M)
+        self.solver = LookaheadSolver(prior, M=M, f=f, opener=OPENERS.get(prior)) if f else Solver(prior, M=M)
         self.history, self.finished = [], None
 
     def candidates(self):
