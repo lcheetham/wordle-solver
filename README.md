@@ -84,6 +84,8 @@ Some things the experiments showed:
 
 This is for normal words only. The page can also switch to any accepted word, which is slightly faster (3.50 at level 3, 3.43 at level 4).
 
+**How much is each rule worth?** Two words get you roughly half the benefit, and the other 261 rules get you the rest. [The write-up](writeup/README.md) explains how we measured that, including with a simulated player who makes mistakes like real people do.
+
 ### Who are the words chosen for?
 
 **A word is judged by who has to finish the game.** In `play.py` the solver picks every guess to the end, so it plays whatever is best for the solver. With the cheat sheet you're on your own once the memorised words run out, so its words are chosen by how well a person does after them.
@@ -117,6 +119,8 @@ For the sheet, all 2,315 original answers were tried as the opener. Each was giv
 
 CRANE is the quickest at levels 1 and 2, where most people will stay. A search of all pairs of common words also found nothing better than CRANE and SPILT for level 1. David Rusin [found the same pair](https://web.ma.utexas.edu/users/rusin/wordle/) first, by April 2023, for a player who then guesses any word that fits. SLATE is ahead at levels 3 and 4, but by 0.005 of a guess or less, and it's safer at level 2 (it loses 1 game in 6,800). `python sheet_stages.py slate` builds that version.
 
+If you only want to memorise one word, SLATE is the better choice: on its own it averages 3.80 for the simulated person, against 3.84 for CRANE. CRANE is only ahead once SPILT follows it.
+
 The words come from shortlists drawn up with the solver's estimate, so a slightly better word could have been missed.
 
 ### Rebuilding it
@@ -138,6 +142,7 @@ Run `python sheet_stages.py` and then `python sheet_page/build.py`. It takes abo
 | `sheet_stages.py` | Chooses and scores the words for each level |
 | `person.py` | The simulated person who finishes the games |
 | `sheet_page/` | Page template and build script |
+| `writeup/` | How much memorising helps, with a chart |
 | `test_*.py` | Tests: repeated letters, the pattern table, play mode, and the cheat sheet's scores |
 | `curves/` | Learned curves, so `play.py` works straight away |
 | `words/` | Word lists |
