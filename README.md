@@ -89,7 +89,7 @@ Some things the experiments showed:
 
 This is for normal words only. The page can also switch to any accepted word, which is slightly faster (3.50 at level 3, 3.43 at level 4).
 
-**How much is each rule worth?** Two words get you roughly half of what the whole sheet can give you, and the other 261 rules get you the rest. [The write-up](writeup/README.md) explains how we measured that, including with a simulated player who makes mistakes like real people do.
+**How much is each rule worth?** Two words get you roughly half of what the whole sheet can give you, and the other 261 rules get you the rest. [The write-up](writeup/README.md) (also as a [paper](writeup/paper.pdf)) explains how we measured that, including with a simulated player who makes mistakes like real people do.
 
 ### Who are the words chosen for?
 
@@ -147,7 +147,7 @@ Run `python sheet_stages.py` and then `python sheet_page/build.py`. It takes abo
 | `sheet_stages.py` | Chooses and scores the words for each level |
 | `person.py` | The simulated strong player who finishes the games on the cheat sheet |
 | `sheet_page/` | Page template and build script |
-| `writeup/` | How much memorising helps, with a chart |
+| `writeup/` | How much memorising helps: a short write-up and the full paper |
 | `research/` | The code behind the write-up, and how to check it |
 | `test_*.py` | Tests: repeated letters, the pattern table, play mode, and the cheat sheet's scores |
 | `curves/` | Learned curves, so `play.py` works straight away |

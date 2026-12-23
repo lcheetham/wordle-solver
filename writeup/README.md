@@ -2,6 +2,8 @@
 
 *By Lawrence Cheetham, made with Claude (Anthropic). I led with the questions and ideas. Claude wrote the code, ran the experiments and drafted this write-up.*
 
+There's also a [paper version (PDF)](paper.pdf) with the full method. It hasn't been peer reviewed.
+
 **Short answer:** two words get you roughly half of what our full cheat sheet can give you. Getting the other half takes 261 more rules.
 
 The two words are CRANE and SPILT, played first and second in every game, whatever the colours say.
